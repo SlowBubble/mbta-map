@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTA Red Line — Braintree Branch (Kids Fill-in Map)</title>
+    <style>
+        :root {
+            --red-line: #da291c;
+            --red-line-dark: #a61c12;
+            --ink: #1e252b;
+            --ink-muted: #52606d;
+            --water: #cde6f2;
+            --water-shallow: #e0f1f8;
+            --water-stroke: #76a6be;
+            --water-label: #386e8a;
+            --land: #faf6ec;
+            --park: #d8ebd0;
+            --park-stroke: #aac79e;
+            --paper: #fffef9;
+            --rule: #243038;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #e4e8ec;
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 12px 32px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Non-printable control bar */
+        .toolbar {
+            width: 210mm;
+            max-width: 100%;
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            font-size: 12.5px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar label {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .toolbar code {
+            background: #f1f3f5;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: 'SF Mono', Menlo, monospace;
+            font-size: 11.5px;
+            color: var(--red-line-dark);
+        }
+
+        .toolbar input[type="number"] {
+            width: 58px;
+            padding: 4px 6px;
+            border: 1px solid #c5cdd5;
+            border-radius: 4px;
+            font-size: 12.5px;
+            text-align: center;
+        }
+
+        .chip-btn {
+            border: 1px solid #cbd2d9;
+            background: #f8f9fa;
+            color: var(--ink);
+            padding: 4px 9px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s, color 0.12s;
+        }
+
+        .chip-btn:hover {
+            background: #eef1f4;
+            border-color: #9aa5b1;
+        }
+
+        .chip-btn.active {
+            background: var(--red-line);
+            border-color: var(--red-line);
+            color: #fff;
+        }
+
+        .print-btn {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .print-btn:hover {
+            background: #0f1418;
+        }
+
+        /* A4 Sheet */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            background: var(--paper);
+            padding: 8mm 8mm 7mm;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.18);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .frame {
+            flex: 1;
+            border: 2px solid var(--rule);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px 9px;
+            border-bottom: 2px solid var(--rule);
+            background: var(--paper);
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .line-bullet {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--red-line);
+            color: #fff;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .kicker {
+            font-size: 7.8px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 1px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            line-height: 1.05;
+            color: var(--ink);
+        }
+
+        .header h1 span {
+            font-weight: 400;
+            color: var(--ink-muted);
+        }
+
+        .header-right {
+            text-align: right;
+            line-height: 1.35;
+        }
+
+        .name-line {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 3px;
+        }
+
+        .name-blank {
+            display: inline-block;
+            width: 115px;
+            border-bottom: 1.4px solid var(--ink);
+            margin-left: 4px;
+            height: 10px;
+        }
+
+        .meta-secondary {
+            font-size: 8.2px;
+            color: var(--red-line);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Map Canvas */
+        .map-wrap {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            background: var(--land);
+        }
+
+        #mapSvg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 14px;
+            border-top: 1.5px solid var(--rule);
+            background: var(--paper);
+            font-size: 7.8px;
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .footer strong {
+            color: var(--ink);
+        }
+
+        /* SVG Styles */
+        .water-label {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic;
+            fill: var(--water-label);
+            letter-spacing: 0.06em;
+        }
+
+        .stop-num {
+            font-size: 9px;
+            font-weight: 800;
+            fill: #ffffff;
+            text-anchor: middle;
+        }
+
+        .stop-num.regular {
+            fill: var(--red-line-dark);
+        }
+
+        .stop-letter {
+            font-family: 'Helvetica Neue', 'Arial Rounded MT Bold', Arial, sans-serif;
+            font-size: 16.5px;
+            font-weight: 800;
+            fill: #1b2228;
+        }
+
+        .stop-letter.terminus {
+            fill: var(--red-line-dark);
+        }
+
+        .stop-punct {
+            font-size: 16.5px;
+            font-weight: 700;
+            fill: #62707d;
+        }
+
+        .blank-line {
+            stroke: #4c5a67;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+        }
+
+        .blank-box {
+            fill: rgba(255, 255, 255, 0.88);
+            stroke: #cbd5df;
+            stroke-width: 0.9;
+            rx: 3;
+        }
+
+        .attr-text {
+            font-size: 8.6px;
+            font-weight: 700;
+            fill: #244b5e;
+            paint-order: stroke;
+            stroke: rgba(255, 254, 249, 0.92);
+            stroke-width: 2.8px;
+            stroke-linejoin: round;
+        }
+
+        .attr-text.on-water {
+            stroke: rgba(205, 230, 242, 0.95);
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .toolbar {
+                display: none !important;
+            }
+            .page {
+                box-shadow: none;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <label for="nInput">Hint letters <code>?n=</code></label>
+            <input id="nInput" type="number" min="1" max="20" placeholder="Full">
+            <button class="chip-btn" data-n="">Full</button>
+            <button class="chip-btn" data-n="1">1</button>
+            <button class="chip-btn" data-n="2">2</button>
+            <button class="chip-btn" data-n="3">3</button>
+            <button class="chip-btn" data-n="4">4</button>
+            <button class="chip-btn" data-n="5">5</button>
+        </div>
+        <div class="toolbar-group">
+            <button class="chip-btn active" id="toggleBlanksBtn">Show Blanks</button>
+            <button class="chip-btn active" id="toggleAttrBtn">Attractions</button>
+            <button class="print-btn" id="printBtn">Print A4</button>
+        </div>
+    </div>
+
+    <main class="page">
+        <div class="frame">
+            <header class="header">
+                <div class="header-left">
+                    <div class="line-bullet" aria-hidden="true">R</div>
+                    <div>
+                        <div class="kicker">MBTA Red Line · North to South</div>
+                        <h1>Braintree Branch <span>Station Map</span></h1>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="name-line">Name:<span class="name-blank"></span></div>
+                    <div class="meta-secondary" id="modeBadge">18 Stops · Full Names</div>
+                </div>
+            </header>
+
+            <div class="map-wrap">
+                <svg id="mapSvg" viewBox="0 0 720 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kid-friendly evenly spaced MBTA Red Line Braintree Branch map with fill-in-the-blank station names"></svg>
+            </div>
+
+            <footer class="footer">
+                <div><strong>Direction:</strong> North (top) to South (bottom)</div>
+                <div id="footerHint">Use <code>?n=3</code> to show the first 3 letters with blanks for kids to complete</div>
+                <div>Boston · Cambridge · Quincy · Braintree</div>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        const SVG_W = 720;
+        const SVG_H = 960;
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        // 18 MBTA Red Line Braintree Branch stops in true N -> S order,
+        // spread evenly from y=52 to y=910 (~50.5px = ~13.4mm per row on A4!)
+        const STOPS = [
+            { name: 'Alewife',           type: 'terminus' },
+            { name: 'Davis',             type: 'regular'  },
+            { name: 'Porter',            type: 'regular'  },
+            { name: 'Harvard',           type: 'major'    },
+            { name: 'Central',           type: 'regular'  },
+            { name: 'Kendall/MIT',       type: 'major'    },
+            { name: 'Charles/MGH',       type: 'regular'  },
+            { name: 'Park Street',       type: 'major'    },
+            { name: 'Downtown Crossing', type: 'major'    },
+            { name: 'South Station',     type: 'major'    },
+            { name: 'Broadway',          type: 'regular'  },
+            { name: 'Andrew',            type: 'regular'  },
+            { name: 'JFK/UMass',         type: 'major'    },
+            { name: 'North Quincy',      type: 'regular'  },
+            { name: 'Wollaston',         type: 'regular'  },
+            { name: 'Quincy Center',     type: 'major'    },
+            { name: 'Quincy Adams',      type: 'regular'  },
+            { name: 'Braintree',         type: 'terminus' },
+        ];
+
+        // Big, colorful, kid-friendly illustrated attractions placed cleanly in the left & right margins
+        const BIG_ATTRACTIONS = [
+            // Left side (land & river)
+            { id: 'duck',    title: 'Fresh Pond',        sub: 'Ducks & Trail',     x: 68,  y: 86,  accent: '#2a789c', bg: '#dff2fb' },
+            { id: 'swan',    title: 'Boston Common',     sub: 'Swan Boats',        x: 78,  y: 494, accent: '#2e7d32', bg: '#e8f5e9' },
+            { id: 'adams',   title: 'Adams Park',        sub: 'Historic Home',     x: 82,  y: 758, accent: '#9a5b13', bg: '#fdf3e3' },
+            { id: 'hills',   title: 'Blue Hills',        sub: 'Hiking & Views',    x: 82,  y: 884, accent: '#3b6e4c', bg: '#e6f2e8' },
+            // Right side (harbor & ocean)
+            { id: 'rocket',  title: 'Museum of Science', sub: 'Space & Dinos',     x: 646, y: 212, accent: '#d64527', bg: '#fff0eb' },
+            { id: 'fish',    title: 'N.E. Aquarium',     sub: 'Fish & Penguins',   x: 646, y: 348, accent: '#0077b6', bg: '#e3f4fc' },
+            { id: 'ship',    title: 'Tea Party Ships',   sub: 'Tall Sailboat',     x: 646, y: 484, accent: '#6d4c41', bg: '#f5efe9' },
+            { id: 'fort',    title: 'Castle Island',     sub: 'Historic Fort',     x: 646, y: 620, accent: '#455a64', bg: '#eef2f5' },
+            { id: 'beach',   title: 'Wollaston Beach',   sub: 'Sand & Waves',      x: 646, y: 756, accent: '#0284c7', bg: '#fff9e6' },
+        ];
+
+        // Even vertical spacing across the entire A4 sheet
+        const TOP_Y = 52;
+        const BOTTOM_Y = 910;
+        const STEP_Y = (BOTTOM_Y - TOP_Y) / (STOPS.length - 1);
+
+        // Gentle schematic NW -> SE curve preserving N-S orientation while keeping a huge,
+        // clean, aligned writing column for every single station name!
+        function stopPosition(index) {
+            const t = index / (STOPS.length - 1);
+            const y = TOP_Y + index * STEP_Y;
+            const x = 156 + 66 * Math.sin(t * Math.PI * 0.5) - 6 * Math.sin(t * Math.PI * 2);
+            return [x, y];
+        }
+
+        function el(tag, attrs = {}, parent = null) {
+            const node = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                node.setAttribute(k, v);
+            }
+            if (parent) parent.appendChild(node);
+            return node;
+        }
+
+        // Query param helpers
+        function getQueryN() {
+            const raw = new URLSearchParams(window.location.search).get('n');
+            if (raw === null || raw.trim() === '') return null;
+            const val = parseInt(raw, 10);
+            return (!isNaN(val) && val > 0) ? val : null;
+        }
+
+        function setQueryN(n) {
+            const url = new URL(window.location.href);
+            if (n === null || n === '' || isNaN(n) || n < 1) {
+                url.searchParams.delete('n');
+            } else {
+                url.searchParams.set('n', String(Math.floor(n)));
+            }
+            window.history.replaceState({}, '', url);
+        }
+
+        // Smooth cubic path through points
+        function smoothLinePath(pts) {
+            if (pts.length < 2) return '';
+            let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[Math.max(0, i - 1)];
+                const p1 = pts[i];
+                const p2 = pts[i + 1];
+                const p3 = pts[Math.min(pts.length - 1, i + 2)];
+                const cp1x = p1[0] + (p2[0] - p0[0]) * 0.16;
+                const cp1y = p1[1] + (p2[1] - p0[1]) * 0.16;
+                const cp2x = p2[0] - (p3[0] - p1[0]) * 0.16;
+                const cp2y = p2[1] - (p3[1] - p1[1]) * 0.16;
+                d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+            }
+            return d;
+        }
+
+        // Custom big illustrated sticker logo badges for kids!
+        function drawBigAttraction(parent, item) {
+            const g = el('g', { transform: `translate(${item.x}, ${item.y})` }, parent);
+
+            // Soft sticker shadow + crisp white border + colored rim
+            el('circle', { cx: 0, cy: 2.5, r: 30.5, fill: 'rgba(20, 35, 50, 0.13)' }, g);
+            el('circle', { cx: 0, cy: 0, r: 30, fill: '#ffffff', stroke: '#ffffff', 'stroke-width': 2 }, g);
+            el('circle', { cx: 0, cy: 0, r: 27.5, fill: item.bg, stroke: item.accent, 'stroke-width': 2.6 }, g);
+
+            // Inner artwork clipped neatly inside badge
+            const clipId = `clip-${item.id}`;
+            const clip = el('clipPath', { id: clipId }, g);
+            el('circle', { cx: 0, cy: 0, r: 26 }, clip);
+            const art = el('g', { 'clip-path': `url(#${clipId})` }, g);
+
+            if (item.id === 'duck') {
+                // Blue water ripples + cute yellow rubber ducky!
+                el('rect', { x: -30, y: 6, width: 60, height: 24, fill: '#7cc4e8' }, art);
+                el('path', { d: 'M -24 11 Q -16 7, -8 11 T 8 11 T 24 11', fill: 'none', stroke: '#fff', 'stroke-width': 1.6, opacity: 0.7 }, art);
+                // Body
+                el('ellipse', { cx: -2, cy: 4, rx: 14, ry: 9.5, fill: '#ffd43b', stroke: '#c99700', 'stroke-width': 1.3 }, art);
+                // Wing
+                el('path', { d: 'M -10 4 Q -3 -1, 4 5 Q -2 10, -10 4 Z', fill: '#fab005', stroke: '#c99700', 'stroke-width': 1 }, art);
+                // Tail
+                el('polygon', { points: '-14,2 -19,-5 -11,-1', fill: '#ffd43b', stroke: '#c99700', 'stroke-width': 1.2 }, art);
+                // Head
+                el('circle', { cx: 8, cy: -8, r: 8.5, fill: '#ffd43b', stroke: '#c99700', 'stroke-width': 1.3 }, art);
+                // Beak
+                el('polygon', { points: '15,-9 23,-6 15,-3', fill: '#f76707', stroke: '#b84800', 'stroke-width': 1 }, art);
+                // Eye
+                el('circle', { cx: 11, cy: -10, r: 1.7, fill: '#1e252b' }, art);
+                el('circle', { cx: 11.6, cy: -10.6, r: 0.6, fill: '#fff' }, art);
+            } else if (item.id === 'harvard') {
+                // Classic Crimson Shield + Graduation Cap + Open Book
+                el('path', {
+                    d: 'M -15 -14 L 15 -14 L 15 0 Q 15 15, 0 21 Q -15 15, -15 0 Z',
+                    fill: '#a41034', stroke: '#6c0a22', 'stroke-width': 1.6
+                }, art);
+                // Open book pages
+                el('path', { d: 'M -10 -4 Q -5 -7, 0 -4 L 0 8 Q -5 5, -10 8 Z', fill: '#fff', stroke: '#6c0a22', 'stroke-width': 0.9 }, art);
+                el('path', { d: 'M 0 -4 Q 5 -7, 10 -4 L 10 8 Q 5 5, 0 8 Z', fill: '#fff', stroke: '#6c0a22', 'stroke-width': 0.9 }, art);
+                // Book lines
+                el('line', { x1: -7.5, y1: -1, x2: -2.2, y2: -1, stroke: '#a41034', 'stroke-width': 1 }, art);
+                el('line', { x1: -7.5, y1: 2.5, x2: -2.2, y2: 2.5, stroke: '#a41034', 'stroke-width': 1 }, art);
+                el('line', { x1: 2.2, y1: -1, x2: 7.5, y2: -1, stroke: '#a41034', 'stroke-width': 1 }, art);
+                el('line', { x1: 2.2, y1: 2.5, x2: 7.5, y2: 2.5, stroke: '#a41034', 'stroke-width': 1 }, art);
+                // Graduation cap floating on top
+                el('polygon', { points: '0,-23 14,-17 0,-11 -14,-17', fill: '#1e252b', stroke: '#fff', 'stroke-width': 0.8 }, art);
+                el('line', { x1: 11, y1: -16, x2: 12, y2: -9, stroke: '#ffd43b', 'stroke-width': 1.6 }, art);
+                el('circle', { cx: 12, cy: -8, r: 1.8, fill: '#ffd43b' }, art);
+            } else if (item.id === 'mit') {
+                // Cute friendly Robot head + Atom orbit!
+                el('ellipse', { cx: 0, cy: 0, rx: 21, ry: 7, fill: 'none', stroke: '#0ea5e9', 'stroke-width': 1.5, transform: 'rotate(-28)' }, art);
+                el('ellipse', { cx: 0, cy: 0, rx: 21, ry: 7, fill: 'none', stroke: '#0ea5e9', 'stroke-width': 1.5, transform: 'rotate(28)' }, art);
+                // Antenna
+                el('line', { x1: 0, y1: -12, x2: 0, y2: -19, stroke: '#364152', 'stroke-width': 2.2 }, art);
+                el('circle', { cx: 0, cy: -20, r: 3.2, fill: '#da291c' }, art);
+                // Robot head
+                el('rect', { x: -12, y: -11, width: 24, height: 20, rx: 5, fill: '#7f8ea3', stroke: '#2c3645', 'stroke-width': 1.6 }, art);
+                // Visor
+                el('rect', { x: -9, y: -7, width: 18, height: 8, rx: 2.5, fill: '#1e293b' }, art);
+                // Glowing eyes
+                el('circle', { cx: -4.2, cy: -3, r: 2.3, fill: '#38bdf8' }, art);
+                el('circle', { cx: 4.2, cy: -3, r: 2.3, fill: '#38bdf8' }, art);
+                // Happy smile
+                el('path', { d: 'M -5 5 Q 0 8, 5 5', fill: 'none', stroke: '#fff', 'stroke-width': 1.7, 'stroke-linecap': 'round' }, art);
+                // Little shoulders
+                el('rect', { x: -15, y: 11, width: 30, height: 14, rx: 5, fill: '#52606d', stroke: '#2c3645', 'stroke-width': 1.4 }, art);
+            } else if (item.id === 'swan') {
+                // Iconic Boston Common Swan Boat!
+                el('rect', { x: -30, y: 7, width: 60, height: 23, fill: '#74c0fc' }, art);
+                el('path', { d: 'M -22 14 Q -12 10, -2 14 T 18 14', fill: 'none', stroke: '#fff', 'stroke-width': 1.6, opacity: 0.8 }, art);
+                // Canopy seats
+                el('rect', { x: -15, y: 0, width: 20, height: 8, rx: 2, fill: '#d3f9d8', stroke: '#2e7d32', 'stroke-width': 1.2 }, art);
+                el('line', { x1: -15, y1: 0, x2: 5, y2: 0, stroke: '#2e7d32', 'stroke-width': 2.2 }, art);
+                // Boat hull
+                el('path', { d: 'M -18 8 L 15 8 L 11 15 L -15 15 Z', fill: '#f8f9fa', stroke: '#495057', 'stroke-width': 1.2 }, art);
+                // Giant graceful swan neck & wing
+                el('path', { d: 'M 4 8 Q -2 -7, -14 -4 Q -18 1, -10 8 Z', fill: '#fff', stroke: '#495057', 'stroke-width': 1.2 }, art);
+                el('path', { d: 'M 10 8 C 12 -2, 18 -6, 15 -14 C 13 -18, 9 -16, 10 -12', fill: 'none', stroke: '#fff', 'stroke-width': 5.2, 'stroke-linecap': 'round' }, art);
+                el('path', { d: 'M 10 8 C 12 -2, 18 -6, 15 -14 C 13 -18, 9 -16, 10 -12', fill: 'none', stroke: '#495057', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, art);
+                el('polygon', { points: '14,-15 20,-13 14,-11', fill: '#f76707' }, art);
+                // Tree top behind
+                el('circle', { cx: -14, cy: -14, r: 9, fill: '#69db7c', stroke: '#2e7d32', 'stroke-width': 1.1 }, art);
+            } else if (item.id === 'adams') {
+                // Historic yellow colonial home + red roof + chimney!
+                el('rect', { x: -30, y: 12, width: 60, height: 18, fill: '#8ce99a' }, art);
+                // Chimney
+                el('rect', { x: 8, y: -19, width: 6, height: 14, fill: '#8d5524', stroke: '#4e2f12', 'stroke-width': 1.1 }, art);
+                // House body
+                el('rect', { x: -16, y: -4, width: 32, height: 18, fill: '#ffe066', stroke: '#8c6d1f', 'stroke-width': 1.3 }, art);
+                // Roof
+                el('polygon', { points: '-20,-3 0,-18 20,-3', fill: '#c92a2a', stroke: '#7a1919', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, art);
+                // Door
+                el('rect', { x: -3.5, y: 4, width: 7, height: 10, rx: 1, fill: '#7a4b2a', stroke: '#4e2f12', 'stroke-width': 1 }, art);
+                // Windows
+                el('rect', { x: -12.5, y: 1, width: 5.5, height: 6, fill: '#a5d8ff', stroke: '#495057', 'stroke-width': 0.9 }, art);
+                el('rect', { x: 7, y: 1, width: 5.5, height: 6, fill: '#a5d8ff', stroke: '#495057', 'stroke-width': 0.9 }, art);
+                // Cute smoke puff
+                el('circle', { cx: 13, cy: -22, r: 2.5, fill: '#fff', stroke: '#ced4da', 'stroke-width': 0.8 }, art);
+            } else if (item.id === 'hills') {
+                // Blue Hills mountains + glowing sun + pine trees!
+                el('circle', { cx: 12, cy: -12, r: 7.5, fill: '#ffd43b', stroke: '#f08c00', 'stroke-width': 1.2 }, art);
+                el('polygon', { points: '-28,20 -8,-10 14,20', fill: '#4c809e', stroke: '#2c4f63', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, art);
+                el('polygon', { points: '-4,20 12,-2 30,20', fill: '#5ea1b8', stroke: '#2c4f63', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, art);
+                // Snow/sunlight highlights
+                el('polygon', { points: '-14,0 -8,-10 -2,0', fill: '#d0ebff', opacity: 0.7 }, art);
+                // Green pine trees in foreground
+                el('rect', { x: -30, y: 12, width: 60, height: 18, fill: '#69b36b' }, art);
+                [[-15, 13], [4, 15]].forEach(([tx, ty]) => {
+                    el('polygon', { points: `${tx - 6},${ty} ${tx},${ty - 14} ${tx + 6},${ty}`, fill: '#2b6e3f', stroke: '#1c4d2b', 'stroke-width': 1 }, art);
+                });
+            } else if (item.id === 'rocket') {
+                // Awesome blasting space rocket + stars!
+                el('rect', { x: -30, y: -30, width: 60, height: 60, fill: '#1c2b4a' }, art);
+                // Stars
+                [[-16, -12], [15, -14], [-18, 6], [17, 4], [10, 18]].forEach(([sx, sy]) => {
+                    el('circle', { cx: sx, cy: sy, r: 1.5, fill: '#ffe066' }, art);
+                });
+                const rg = el('g', { transform: 'rotate(24)' }, art);
+                // Flame
+                el('polygon', { points: '-5,12 0,25 5,12', fill: '#ff922b' }, rg);
+                el('polygon', { points: '-2.8,12 0,19 2.8,12', fill: '#ffe066' }, rg);
+                // Fins
+                el('polygon', { points: '-7,5 -13,13 -5,11', fill: '#da291c' }, rg);
+                el('polygon', { points: '7,5 13,13 5,11', fill: '#da291c' }, rg);
+                // Rocket body
+                el('path', { d: 'M 0 -20 C 9 -10, 9 4, 7 12 L -7 12 C -9 4, -9 -10, 0 -20 Z', fill: '#f8f9fa', stroke: '#adb5bd', 'stroke-width': 1.1 }, rg);
+                // Red nose cone
+                el('path', { d: 'M 0 -20 C 4.5 -15, 6.2 -10, 6.8 -6 L -6.8 -6 C -6.2 -10, -4.5 -15, 0 -20 Z', fill: '#da291c' }, rg);
+                // Porthole window
+                el('circle', { cx: 0, cy: 1, r: 4.5, fill: '#4dabf7', stroke: '#495057', 'stroke-width': 1.5 }, rg);
+                el('circle', { cx: -1.4, cy: -0.5, r: 1.4, fill: '#fff', opacity: 0.85 }, rg);
+            } else if (item.id === 'fish') {
+                // Cute smiling orange clownfish + bubbles!
+                el('rect', { x: -30, y: -30, width: 60, height: 60, fill: '#22a6d4' }, art);
+                // Bubbles
+                [[-14, -14, 3.2], [-7, -20, 2], [16, -12, 2.6]].forEach(([bx, by, br]) => {
+                    el('circle', { cx: bx, cy: by, r: br, fill: 'none', stroke: '#d0ebff', 'stroke-width': 1.4 }, art);
+                });
+                // Seaweed
+                el('path', { d: 'M -18 26 Q -14 16, -18 8', fill: 'none', stroke: '#2f9e44', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, art);
+                el('path', { d: 'M 17 26 Q 13 18, 17 10', fill: 'none', stroke: '#40c057', 'stroke-width': 3, 'stroke-linecap': 'round' }, art);
+                // Tail fin
+                el('polygon', { points: '-12,0 -23,-10 -23,10', fill: '#ff922b', stroke: '#c04b00', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, art);
+                // Fish body
+                el('ellipse', { cx: 2, cy: 0, rx: 16, ry: 11.5, fill: '#ff7b00', stroke: '#c04b00', 'stroke-width': 1.3 }, art);
+                // White clownfish stripes
+                el('path', { d: 'M -2 -11 Q 1 0, -2 11', fill: 'none', stroke: '#fff', 'stroke-width': 4.2 }, art);
+                el('path', { d: 'M -11 -7 Q -8 0, -11 7', fill: 'none', stroke: '#fff', 'stroke-width': 2.6 }, art);
+                // Eye & smile
+                el('circle', { cx: 10.5, cy: -3, r: 2.8, fill: '#fff' }, art);
+                el('circle', { cx: 11.2, cy: -3, r: 1.5, fill: '#1e252b' }, art);
+                el('path', { d: 'M 11 4 Q 14 6, 16.5 3.5', fill: 'none', stroke: '#6b2c00', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, art);
+            } else if (item.id === 'ship') {
+                // Big tall wooden sailing ship riding waves!
+                el('rect', { x: -30, y: 10, width: 60, height: 22, fill: '#4dabf7' }, art);
+                // Mast & Red Flag
+                el('line', { x1: 0, y1: -20, x2: 0, y2: 8, stroke: '#5d4037', 'stroke-width': 2.8 }, art);
+                el('polygon', { points: '0,-20 12,-16 0,-12', fill: '#da291c' }, art);
+                // Billowing white sails
+                el('path', { d: 'M 1 -11 Q 16 -4, 14 5 L 1 5 Z', fill: '#fff', stroke: '#adb5bd', 'stroke-width': 1.1 }, art);
+                el('path', { d: 'M -1 -9 Q -15 -3, -13 5 L -1 5 Z', fill: '#f8f9fa', stroke: '#adb5bd', 'stroke-width': 1.1 }, art);
+                // Hull
+                el('path', { d: 'M -19 6 L 19 6 L 13 15 L -14 15 Z', fill: '#8d5524', stroke: '#4e2f12', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, art);
+                // Wave crests
+                el('path', { d: 'M -26 15 Q -17 11, -9 15 T 9 15 T 26 15', fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, art);
+            } else if (item.id === 'fort') {
+                // Castle Island stone fort + waving flag!
+                el('rect', { x: -30, y: 12, width: 60, height: 20, fill: '#74c0fc' }, art);
+                el('rect', { x: -24, y: 8, width: 48, height: 7, rx: 3, fill: '#8ce99a' }, art);
+                // Flag pole
+                el('line', { x1: 0, y1: -21, x2: 0, y2: -6, stroke: '#343a40', 'stroke-width': 2 }, art);
+                el('polygon', { points: '0,-21 12,-17 0,-13', fill: '#da291c' }, art);
+                // Castle battlement towers
+                el('rect', { x: -16, y: -5, width: 32, height: 16, fill: '#ced4da', stroke: '#495057', 'stroke-width': 1.3 }, art);
+                [-16, -8, 0, 8].forEach(bx => {
+                    el('rect', { x: bx, y: -10, width: 5, height: 5.5, fill: '#ced4da', stroke: '#495057', 'stroke-width': 1.2 }, art);
+                });
+                // Arched gate
+                el('path', { d: 'M -5 11 L -5 3 A 5 5 0 0 1 5 3 L 5 11 Z', fill: '#5c3c24', stroke: '#343a40', 'stroke-width': 1.1 }, art);
+            } else if (item.id === 'beach') {
+                // Bright red-and-white striped beach umbrella + sun + sand + waves!
+                el('circle', { cx: -14, cy: -13, r: 7, fill: '#ffd43b', stroke: '#f08c00', 'stroke-width': 1.2 }, art);
+                // Sand & sea
+                el('path', { d: 'M -30 10 Q 0 5, 30 12 L 30 30 L -30 30 Z', fill: '#ffe082' }, art);
+                el('path', { d: 'M -30 18 Q -15 14, 0 18 T 30 18 L 30 30 L -30 30 Z', fill: '#339af0' }, art);
+                // Umbrella pole
+                el('line', { x1: 6, y1: -8, x2: 2, y2: 14, stroke: '#6c757d', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, art);
+                // Umbrella canopy (rotated slightly)
+                const ug = el('g', { transform: 'translate(6, -6) rotate(16)' }, art);
+                el('path', { d: 'M -18 4 A 18 16 0 0 1 18 4 Z', fill: '#da291c', stroke: '#8c1910', 'stroke-width': 1.2 }, ug);
+                el('path', { d: 'M -7 4 A 11 15 0 0 1 7 4 Z', fill: '#ffffff' }, ug);
+                el('line', { x1: -18, y1: 4, x2: 18, y2: 4, stroke: '#8c1910', 'stroke-width': 1.2 }, ug);
+            }
+
+            // Crisp pill label underneath the big logo
+            const pillW = Math.max(76, item.title.length * 5.8 + 14);
+            el('rect', {
+                x: -pillW / 2,
+                y: 26,
+                width: pillW,
+                height: 22,
+                rx: 6,
+                fill: 'rgba(255, 254, 249, 0.96)',
+                stroke: item.accent,
+                'stroke-width': 1.3
+            }, g);
+            const t1 = el('text', {
+                x: 0, y: 36, 'text-anchor': 'middle',
+                'font-size': 8.2, 'font-weight': 800, fill: '#1b2228'
+            }, g);
+            t1.textContent = item.title;
+            const t2 = el('text', {
+                x: 0, y: 44.5, 'text-anchor': 'middle',
+                'font-size': 6.4, 'font-weight': 600, fill: '#52606d'
+            }, g);
+            t2.textContent = item.sub;
+        }
+
+        // Friendly compass rose
+        function drawCompass(parent) {
+            const g = el('g', { transform: `translate(${SVG_W - 56}, 58)` }, parent);
+            el('circle', { r: 29, fill: 'rgba(255,254,249,0.92)', stroke: '#243038', 'stroke-width': 1.3 }, g);
+            el('polygon', { points: '0,-19 -6,0 0,-3.5', fill: '#da291c' }, g);
+            el('polygon', { points: '0,-19 6,0 0,-3.5', fill: '#a61c12' }, g);
+            el('polygon', { points: '0,19 -5,0 0,3.2', fill: '#33414d' }, g);
+            el('polygon', { points: '0,19 5,0 0,3.2', fill: '#d9e2ec', stroke: '#33414d', 'stroke-width': 0.5 }, g);
+            const n = el('text', { x: 0, y: -21, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#da291c' }, g);
+            n.textContent = 'N';
+            const s = el('text', { x: 0, y: 27, 'text-anchor': 'middle', 'font-size': 6.5, 'font-weight': 700, fill: '#52606d' }, g);
+            s.textContent = 'S';
+            const w = el('text', { x: -22, y: 2.3, 'text-anchor': 'middle', 'font-size': 6.2, 'font-weight': 700, fill: '#52606d' }, g);
+            w.textContent = 'W';
+            const e = el('text', { x: 22, y: 2.3, 'text-anchor': 'middle', 'font-size': 6.2, 'font-weight': 700, fill: '#52606d' }, g);
+            e.textContent = 'E';
+        }
+
+        // Geographically faithful Boston-area coastline, peninsulas, islands, and rivers
+        // aligned to our simple, evenly spaced Red Line stops for kids!
+        function drawBackdrop(svg) {
+            const bg = el('g', { id: 'backdrop' }, svg);
+
+            // 1. Ocean / Harbor base on the east
+            el('rect', { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: '#cde6f2' }, bg);
+
+            // Subtle open-water bathymetry gradient bands
+            el('rect', { x: 540, y: 0, width: 180, height: SVG_H, fill: '#c4e0ee', opacity: 0.45 }, bg);
+
+            // 2. Main coastal landmass (drawn in warm cream on top of the ocean)
+            // Traces: Mystic River estuary -> Charlestown -> Downtown Waterfront ->
+            // Fort Point Channel (South Station) -> Seaport / South Boston / Castle Island ->
+            // Old Harbor / Columbia Point (JFK/UMass) -> Dorchester / Neponset River mouth ->
+            // Squantum Peninsula -> Wollaston Beach arc -> Houghs Neck -> Weymouth Fore River!
+            const mainlandPath = [
+                'M 0 0',
+                'L 585 0',
+                // Charlestown / Mystic River mouth
+                'C 578 52, 576 92, 594 128',
+                'C 608 156, 616 178, 608 205',
+                // Inner Harbor narrows / North End
+                'C 596 242, 576 266, 566 292',
+                // Charles River mouth (opens just north of Charles/MGH)
+                'C 558 314, 558 332, 566 346',
+                // Downtown Boston Waterfront & Long Wharf / Aquarium
+                'C 576 364, 574 398, 566 430',
+                // Fort Point Channel notch near South Station (i = 9, y = 506)
+                'C 562 452, 552 468, 540 482',
+                'C 533 490, 536 498, 544 494',
+                'C 554 488, 564 476, 574 476',
+                // Seaport & South Boston peninsula jutting east
+                'C 596 476, 616 494, 622 522',
+                'C 626 542, 618 552, 602 552', // Reserve Channel hint
+                'C 618 558, 632 574, 630 598', // Castle Island / Pleasure Bay tip
+                'C 628 618, 606 626, 586 622',
+                // Carson Beach curving down into Old Harbor
+                'C 566 618, 548 624, 544 636',
+                // Columbia Point (UMass Boston / JFK Library) peninsula
+                'C 542 646, 570 644, 586 654',
+                'C 598 662, 594 678, 576 680',
+                // Savin Hill Cove & Dorchester shore
+                'C 558 682, 546 672, 540 680',
+                'C 536 688, 548 696, 546 706',
+                // Neponset River mouth (opens between JFK/UMass and North Quincy)
+                'C 544 714, 530 718, 520 718',
+                'C 530 722, 546 718, 558 712',
+                // Squantum & Marina Bay peninsula jutting NE into Dorchester Bay
+                'C 574 704, 596 694, 612 702',
+                'C 624 708, 620 724, 604 726',
+                'C 590 728, 574 722, 566 732',
+                // Wollaston Beach sweeping concave arc facing Quincy Bay
+                'C 556 746, 558 766, 568 784',
+                'C 578 802, 590 816, 606 818',
+                // Blacks Creek & Houghs Neck peninsula
+                'C 618 820, 636 804, 650 810',
+                'C 662 816, 660 832, 646 838',
+                'C 630 844, 608 836, 596 848',
+                // Quincy Point & Weymouth Fore River west bank
+                'C 586 858, 592 878, 598 902',
+                'C 602 922, 598 944, 594 960',
+                'L 0 960 Z'
+            ].join(' ');
+
+            // Soft shallow-water halo around the mainland coastline
+            el('path', { d: mainlandPath, fill: 'none', stroke: '#e0f1f8', 'stroke-width': 15, 'stroke-linejoin': 'round' }, bg);
+            el('path', { d: mainlandPath, fill: '#faf6ec', stroke: '#76a6be', 'stroke-width': 1.9, 'stroke-linejoin': 'round' }, bg);
+
+            // Subtle row guide bands clipped strictly over land/writing zone so kids stay aligned
+            STOPS.forEach((_, i) => {
+                const [, y] = stopPosition(i);
+                if (i % 2 === 1) {
+                    el('rect', {
+                        x: 0,
+                        y: y - STEP_Y / 2,
+                        width: 530,
+                        height: STEP_Y,
+                        fill: 'rgba(130, 145, 160, 0.04)'
+                    }, bg);
+                }
+            });
+
+            // 3. East Boston & Logan Airport peninsula across the Inner Harbor
+            const eastBoston = 'M 632 102 C 668 96, 704 114, 720 132 L 720 264 C 698 268, 672 262, 652 246 C 634 232, 622 204, 620 176 C 618 144, 616 108, 632 102 Z';
+            el('path', { d: eastBoston, fill: 'none', stroke: '#e0f1f8', 'stroke-width': 10, 'stroke-linejoin': 'round' }, bg);
+            el('path', { d: eastBoston, fill: '#faf6ec', stroke: '#76a6be', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, bg);
+
+            // 4. Weymouth eastern bank across Weymouth Fore River (SE corner)
+            const weymouth = 'M 630 960 C 634 934, 640 906, 654 888 C 672 868, 698 866, 720 870 L 720 960 Z';
+            el('path', { d: weymouth, fill: 'none', stroke: '#e0f1f8', 'stroke-width': 9, 'stroke-linejoin': 'round' }, bg);
+            el('path', { d: weymouth, fill: '#faf6ec', stroke: '#76a6be', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, bg);
+
+            // 5. Realistic Boston Harbor & Quincy Bay Islands
+            const islands = [
+                { d: 'M 662 498 C 672 492, 686 498, 684 510 C 682 520, 666 522, 658 512 C 654 506, 656 501, 662 498 Z', name: 'Spectacle I.', lx: 671, ly: 530 },
+                { d: 'M 630 658 C 640 652, 652 658, 650 668 C 648 676, 634 678, 628 670 Z', name: 'Thompson I.', lx: 640, ly: 686 },
+                { d: 'M 672 686 C 684 684, 692 692, 688 700 C 682 706, 670 704, 668 696 Z', name: 'Moon I.', lx: 680, ly: 714 },
+                { d: 'M 692 542 C 704 522, 718 524, 716 544 C 714 562, 700 578, 690 574 C 682 570, 684 556, 692 542 Z', name: 'Long I.', lx: 698, ly: 586 },
+            ];
+            islands.forEach(isl => {
+                el('path', { d: isl.d, fill: 'none', stroke: '#e0f1f8', 'stroke-width': 6 }, bg);
+                el('path', { d: isl.d, fill: '#faf6ec', stroke: '#76a6be', 'stroke-width': 1.2 }, bg);
+                const t = el('text', {
+                    x: isl.lx, y: isl.ly,
+                    'text-anchor': 'middle', 'font-size': 6.6, 'font-style': 'italic',
+                    fill: '#386e8a', opacity: 0.9
+                }, bg);
+                t.textContent = isl.name;
+            });
+
+            // 6. Inland Ponds & Major Green Parks (subtle geographic anchors)
+            // Fresh Pond (near Alewife)
+            el('ellipse', { cx: 68, cy: 86, rx: 34, ry: 22, fill: '#cde6f2', stroke: '#76a6be', 'stroke-width': 1.2 }, bg);
+            // Boston Common & Public Garden green patch
+            const [, parkStY] = stopPosition(7);
+            el('path', { d: `M 28 ${parkStY - 20} C 52 ${parkStY - 30}, 108 ${parkStY - 24}, 126 ${parkStY - 4} C 138 ${parkStY + 14}, 116 ${parkStY + 34}, 82 ${parkStY + 32} C 46 ${parkStY + 30}, 16 ${parkStY + 12}, 28 ${parkStY - 20} Z`, fill: '#d8ebd0', stroke: '#aac79e', 'stroke-width': 1, opacity: 0.72 }, bg);
+            // Blue Hills Reservation green hills (SW)
+            const [, qAdamsY] = stopPosition(16);
+            el('path', { d: `M 0 ${qAdamsY - 28} C 48 ${qAdamsY - 36}, 128 ${qAdamsY - 24}, 148 ${qAdamsY + 12} C 164 ${qAdamsY + 42}, 152 ${qAdamsY + 86}, 122 ${qAdamsY + 100} L 0 ${qAdamsY + 100} Z`, fill: '#d8ebd0', stroke: '#aac79e', 'stroke-width': 1, opacity: 0.72 }, bg);
+
+            // 7. Geographically faithful winding rivers:
+            // Mystic River (far north, curving SE into Inner Harbor)
+            const mysticD = 'M 140 0 C 210 26, 290 54, 375 72 C 465 92, 540 100, 608 124';
+            el('path', { d: mysticD, fill: 'none', stroke: '#76a6be', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.4 }, bg);
+            el('path', { d: mysticD, fill: 'none', stroke: '#cde6f2', 'stroke-width': 6.6, 'stroke-linecap': 'round' }, bg);
+
+            // Charles River: winds realistically from the west, curves south around Cambridge/Allston,
+            // widens into the Charles River Basin, crosses the Red Line right between Kendall/MIT & Charles/MGH,
+            // then bends north/east past Science Park into the Inner Harbor!
+            const [, charlesY] = stopPosition(5.5);
+            const charlesD = `M 0 ${charlesY + 18} C 48 ${charlesY + 8}, 86 ${charlesY + 26}, 128 ${charlesY + 12} C 164 ${charlesY - 2}, 182 ${charlesY - 8}, 220 ${charlesY - 4} C 280 ${charlesY + 2}, 365 ${charlesY + 16}, 455 ${charlesY + 6} C 505 ${charlesY + 0}, 542 ${charlesY - 10}, 574 ${charlesY - 6}`;
+            // Basin widening around Longfellow Bridge
+            const basinD = `M 168 ${charlesY - 5} C 204 ${charlesY - 15}, 256 ${charlesY - 12}, 288 ${charlesY - 1} C 254 ${charlesY + 10}, 202 ${charlesY + 9}, 168 ${charlesY - 5} Z`;
+            el('path', { d: charlesD, fill: 'none', stroke: '#76a6be', 'stroke-width': 14.5, 'stroke-linecap': 'round', opacity: 0.48 }, bg);
+            el('path', { d: basinD, fill: '#cde6f2', stroke: '#76a6be', 'stroke-width': 1.2, opacity: 0.85 }, bg);
+            el('path', { d: charlesD, fill: 'none', stroke: '#cde6f2', 'stroke-width': 11.2, 'stroke-linecap': 'round' }, bg);
+
+            // Neponset River: winds from the SW through Milton/Dorchester into Dorchester Bay
+            // right between JFK/UMass (index 12) and North Quincy (index 13)
+            const [, nepY] = stopPosition(12.5);
+            const nepD = `M 0 ${nepY + 34} C 54 ${nepY + 28}, 92 ${nepY + 4}, 148 ${nepY + 10} C 200 ${nepY + 16}, 235 ${nepY + 2}, 310 ${nepY + 6} C 390 ${nepY + 10}, 470 ${nepY + 26}, 544 ${nepY + 18}`;
+            el('path', { d: nepD, fill: 'none', stroke: '#76a6be', 'stroke-width': 11.5, 'stroke-linecap': 'round', opacity: 0.45 }, bg);
+            el('path', { d: nepD, fill: 'none', stroke: '#cde6f2', 'stroke-width': 8.6, 'stroke-linecap': 'round' }, bg);
+
+            // Subtle wave accents in the harbor & bay
+            [[618, 282], [634, 418], [642, 558], [620, 770], [640, 868]].forEach(([wx, wy]) => {
+                el('path', {
+                    d: `M ${wx} ${wy} Q ${wx + 10} ${wy - 4}, ${wx + 20} ${wy} T ${wx + 38} ${wy}`,
+                    fill: 'none', stroke: '#8cb8ce', 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.72
+                }, bg);
+            });
+
+            // 8. Clear, readable water labels (BIG river names per user request!)
+            const waterLbls = [
+                { text: 'Mystic River',   x: 428, y: 74,           size: 10.5, rot: 10 },
+                { text: 'Charles River',  x: 84,  y: charlesY - 12, size: 13.5, rot: -4 },
+                { text: 'Neponset River', x: 86,  y: nepY - 12,     size: 12.8, rot: -6 },
+                { text: 'Boston Harbor',  x: 654, y: 294,           size: 10.5, rot: -10 },
+                { text: 'Dorchester Bay', x: 652, y: 696,           size: 9.2,  rot: -6 },
+                { text: 'Quincy Bay',     x: 642, y: 862,           size: 11.2, rot: -8 },
+                { text: 'Fore R.',        x: 616, y: 942,           size: 7.4,  rot: -78 },
+            ];
+            waterLbls.forEach(w => {
+                const t = el('text', {
+                    x: w.x, y: w.y,
+                    'text-anchor': 'middle',
+                    'font-size': w.size,
+                    'font-weight': w.text.includes('River') ? 700 : 400,
+                    class: 'water-label',
+                    transform: w.rot ? `rotate(${w.rot} ${w.x} ${w.y})` : ''
+                }, bg);
+                t.textContent = w.text;
+            });
+        }
+
+        // Draw stop name with BIG, kid-friendly fill-in-the-blank slots!
+        function drawStopName(parent, startX, centerY, name, n, showBlanks, isTerminus) {
+            const g = el('g', {}, parent);
+            const chars = Array.from(name);
+
+            // If full name (no ?n=) -> draw crisp bold full name
+            if (n === null) {
+                const txt = el('text', {
+                    x: startX,
+                    y: centerY + 6,
+                    class: isTerminus ? 'stop-letter terminus' : 'stop-letter'
+                }, g);
+                txt.textContent = name;
+                return;
+            }
+
+            // Otherwise, show first n characters (trim trailing spaces? Keep slot visible!)
+            // Use generous per-character width so kids can actually write with a pencil!
+            const MAX_AVAIL_W = 316;
+            const slotStep = Math.min(18.5, MAX_AVAIL_W / chars.length);
+            const slotW = slotStep - 3.0;
+            const baseLineY = centerY + 9;
+
+            // Subtle white backing behind the name + blanks for effortless print contrast
+            const totalW = showBlanks
+                ? chars.length * slotStep + 8
+                : Math.min(chars.length, n) * slotStep + 10;
+            el('rect', {
+                x: startX - 6,
+                y: centerY - 16,
+                width: totalW,
+                height: 31,
+                class: 'blank-box'
+            }, g);
+
+            chars.forEach((ch, idx) => {
+                const cx = startX + idx * slotStep + slotW / 2;
+
+                if (ch === ' ') {
+                    // Wide natural word gap, no blank line
+                    return;
+                }
+                if (ch === '/') {
+                    const slash = el('text', {
+                        x: cx,
+                        y: centerY + 6,
+                        'text-anchor': 'middle',
+                        class: 'stop-punct'
+                    }, g);
+                    slash.textContent = '/';
+                    return;
+                }
+
+                if (idx < n) {
+                    // Given hint letter
+                    const letter = el('text', {
+                        x: cx,
+                        y: centerY + 6,
+                        'text-anchor': 'middle',
+                        class: isTerminus ? 'stop-letter terminus' : 'stop-letter'
+                    }, g);
+                    letter.textContent = ch;
+                } else if (showBlanks) {
+                    // Big clean blank line for kids to write this letter!
+                    el('line', {
+                        x1: startX + idx * slotStep,
+                        y1: baseLineY,
+                        x2: startX + idx * slotStep + slotW,
+                        y2: baseLineY,
+                        class: 'blank-line'
+                    }, g);
+                }
+            });
+        }
+
+        // State
+        let showBlanks = true;
+        let showAttractions = true;
+
+        function renderMap() {
+            const n = getQueryN();
+            const svg = document.getElementById('mapSvg');
+            svg.innerHTML = '';
+
+            // 1. Charming schematic land, sea, rivers, parks
+            drawBackdrop(svg);
+
+            // 2. Subtle dashed Ashmont branch spur (for geographic context)
+            const [jfkX, jfkY] = stopPosition(12);
+            const ashLayer = el('g', {}, svg);
+            el('path', {
+                d: `M ${jfkX} ${jfkY} Q ${jfkX - 28} ${jfkY + 18}, ${jfkX - 46} ${jfkY + 42}`,
+                fill: 'none', stroke: '#cf9690', 'stroke-width': 3.5, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round'
+            }, ashLayer);
+            el('circle', { cx: jfkX - 46, cy: jfkY + 42, r: 4.5, fill: '#fff', stroke: '#cf9690', 'stroke-width': 2 }, ashLayer);
+            const ashLbl = el('text', {
+                x: jfkX - 46, y: jfkY + 56, 'text-anchor': 'middle',
+                'font-size': 8.2, 'font-style': 'italic', 'font-weight': 600, fill: '#a3655e'
+            }, ashLayer);
+            ashLbl.textContent = n === null ? 'to Ashmont' : 'to ' + 'Ashmont'.slice(0, n);
+
+            // 3. Bold Red Line Track (white casing + vivid red core)
+            const pts = STOPS.map((_, i) => stopPosition(i));
+            const trackD = smoothLinePath(pts);
+            const railLayer = el('g', { id: 'rail' }, svg);
+            el('path', { d: trackD, fill: 'none', stroke: '#ffffff', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, railLayer);
+            el('path', { d: trackD, fill: 'none', stroke: '#da291c', 'stroke-width': 8.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, railLayer);
+
+            // 4. Big, colorful, kid-friendly illustrated attraction badges
+            if (showAttractions) {
+                const attrLayer = el('g', { id: 'attractions' }, svg);
+                BIG_ATTRACTIONS.forEach(item => drawBigAttraction(attrLayer, item));
+            }
+
+            // 5. Station Circles + Big Fill-in-the-Blank Labels
+            const stopsLayer = el('g', { id: 'stops' }, svg);
+            STOPS.forEach((stop, i) => {
+                const [x, y] = stopPosition(i);
+                const r = stop.type === 'terminus' ? 12.5 : (stop.type === 'major' ? 10.5 : 8.5);
+                const isTerminus = stop.type === 'terminus';
+
+                // Station dot
+                el('circle', {
+                    cx: x,
+                    cy: y,
+                    r,
+                    fill: isTerminus ? '#da291c' : '#ffffff',
+                    stroke: isTerminus ? '#ffffff' : '#da291c',
+                    'stroke-width': isTerminus ? 3 : 3.4
+                }, stopsLayer);
+                if (isTerminus) {
+                    el('circle', { cx: x, cy: y, r: r + 1.5, fill: 'none', stroke: '#a61c12', 'stroke-width': 1.5 }, stopsLayer);
+                }
+
+                // Stop order number (1–18) inside circle — super helpful for kids!
+                const num = el('text', {
+                    x,
+                    y: y + 3.2,
+                    class: isTerminus ? 'stop-num' : 'stop-num regular'
+                }, stopsLayer);
+                num.textContent = String(i + 1);
+
+                // Tiny connector tick from circle to writing lane
+                const labelX = x + 26;
+                el('line', {
+                    x1: x + r + 3,
+                    y1: y,
+                    x2: labelX - 8,
+                    y2: y,
+                    stroke: '#da291c',
+                    'stroke-width': 1.8,
+                    'stroke-linecap': 'round',
+                    opacity: 0.45
+                }, stopsLayer);
+
+                // Name + fill-in blanks
+                drawStopName(stopsLayer, labelX, y, stop.name, n, showBlanks, isTerminus);
+            });
+
+            // 6. Compass Rose (top right)
+            drawCompass(svg);
+
+            // Sync toolbar & header
+            const badge = document.getElementById('modeBadge');
+            const footerHint = document.getElementById('footerHint');
+            const nInput = document.getElementById('nInput');
+
+            if (n !== null) {
+                badge.textContent = `18 Stops · First ${n} ${n === 1 ? 'Letter' : 'Letters'} (?n=${n})`;
+                footerHint.innerHTML = showBlanks
+                    ? `Fill in the missing letters! Showing first <strong>${n}</strong> ${n === 1 ? 'letter' : 'letters'} (<code>?n=${n}</code>)`
+                    : `Showing first <strong>${n}</strong> ${n === 1 ? 'letter' : 'letters'} (<code>?n=${n}</code>)`;
+                nInput.value = n;
+            } else {
+                badge.textContent = '18 Stops · Full Names';
+                footerHint.innerHTML = 'Use <code>?n=3</code> to show the first 3 letters with blanks for kids to complete';
+                nInput.value = '';
+            }
+
+            document.querySelectorAll('.chip-btn[data-n]').forEach(btn => {
+                const bn = btn.dataset.n === '' ? null : parseInt(btn.dataset.n, 10);
+                btn.classList.toggle('active', bn === n);
+            });
+        }
+
+        // Toolbar events
+        document.querySelectorAll('.chip-btn[data-n]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setQueryN(btn.dataset.n === '' ? null : parseInt(btn.dataset.n, 10));
+                renderMap();
+            });
+        });
+
+        document.getElementById('nInput').addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            setQueryN(val === '' ? null : parseInt(val, 10));
+            renderMap();
+        });
+
+        const toggleBlanksBtn = document.getElementById('toggleBlanksBtn');
+        toggleBlanksBtn.addEventListener('click', () => {
+            showBlanks = !showBlanks;
+            toggleBlanksBtn.classList.toggle('active', showBlanks);
+            renderMap();
+        });
+
+        const toggleAttrBtn = document.getElementById('toggleAttrBtn');
+        toggleAttrBtn.addEventListener('click', () => {
+            showAttractions = !showAttractions;
+            toggleAttrBtn.classList.toggle('active', showAttractions);
+            renderMap();
+        });
+
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+        renderMap();
+    </script>
+</body>
+</html>
