@@ -349,8 +349,9 @@
     <div class="toolbar">
         <div class="toolbar-group">
             <label for="nInput">Hint letters <code>?n=</code></label>
-            <input id="nInput" type="number" min="1" max="20" placeholder="Full">
+            <input id="nInput" type="number" min="0" max="20" placeholder="Full">
             <button class="chip-btn" data-n="">Full</button>
+            <button class="chip-btn" data-n="0">0</button>
             <button class="chip-btn" data-n="1">1</button>
             <button class="chip-btn" data-n="2">2</button>
             <button class="chip-btn" data-n="3">3</button>
@@ -463,12 +464,12 @@
             const raw = new URLSearchParams(window.location.search).get('n');
             if (raw === null || raw.trim() === '') return null;
             const val = parseInt(raw, 10);
-            return (!isNaN(val) && val > 0) ? val : null;
+            return (!isNaN(val) && val >= 0) ? val : null;
         }
 
         function setQueryN(n) {
             const url = new URL(window.location.href);
-            if (n === null || n === '' || isNaN(n) || n < 1) {
+            if (n === null || n === '' || isNaN(n) || n < 0) {
                 url.searchParams.delete('n');
             } else {
                 url.searchParams.set('n', String(Math.floor(n)));
@@ -900,7 +901,7 @@
                 x: jfkX - 46, y: jfkY + 56, 'text-anchor': 'middle',
                 'font-size': 8.2, 'font-style': 'italic', 'font-weight': 600, fill: '#a3655e'
             }, ashLayer);
-            ashLbl.textContent = n === null ? 'to Ashmont' : 'to ' + 'Ashmont'.slice(0, n);
+            ashLbl.textContent = n === null ? 'to Ashmont' : (n === 0 ? 'to ___' : 'to ' + 'Ashmont'.slice(0, n));
 
             // 3. Bold Red Line Track (white casing + vivid red core)
             const pts = STOPS.map((_, i) => stopPosition(i));
@@ -968,7 +969,13 @@
             const footerHint = document.getElementById('footerHint');
             const nInput = document.getElementById('nInput');
 
-            if (n !== null) {
+            if (n === 0) {
+                badge.textContent = '18 Stops · No Letters (?n=0)';
+                footerHint.innerHTML = showBlanks
+                    ? 'Fill in all missing letters! (<code>?n=0</code>)'
+                    : 'No hint letters shown (<code>?n=0</code>)';
+                nInput.value = 0;
+            } else if (n !== null) {
                 badge.textContent = `18 Stops · First ${n} ${n === 1 ? 'Letter' : 'Letters'} (?n=${n})`;
                 footerHint.innerHTML = showBlanks
                     ? `Fill in the missing letters! Showing first <strong>${n}</strong> ${n === 1 ? 'letter' : 'letters'} (<code>?n=${n}</code>)`
